@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura en el Reino de JS</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap">
+</head>
+
+<body>
+    <main>
+        <section id="escena-1" class="escena">
+            <h1>Aventura en JS</h1>
+
+            <div class="tarjeta jugador">
+                <img src="imagenes/personajes/mia.png" alt="Jugador">
+                <div class="info-jugador">
+                    <h2>Mia</h2>
+                    <p>Vida: 100</p>
+                    <p>Ataque: 10</p>
+                    <p>Defensa: 0</p>
+                </div>
+            </div>
+            
+            <h3>Inventario Inicial</h3>
+            <div class="tarjeta inventario">
+                <div class="tarjeta espacio"></div>
+                <div class="tarjeta espacio"></div>
+                <div class="tarjeta espacio"></div>
+                <div class="tarjeta espacio"></div>
+                <div class="tarjeta espacio"></div>
+                <div class="tarjeta espacio"></div>
+            </div>
+            
+            <button class="boton-escena">Ir al Mercado</button>
+        </section>
+
+        <section id="escena-2" class="escena">
+            <h1>Mercado de Objetos</h1>
+
+            <div class="buscador">
+                <input type="text" id="buscar-nombre" placeholder="Buscar por nombre...">
+                <select id="filtrar-rareza">
+                    <option value="">Todas las rarezas</option>
+                    <option value="Comun">Común</option>
+                    <option value="Rara">Rara</option>
+                    <option value="Epica">Épica</option>
+                </select>
+                <button class="boton boton-buscar" id="btn-buscar">Buscar</button>
+                <button class="boton boton-buscar" id="btn-limpiar">Limpiar</button>
+            </div>
+
+            <div class="grid productos">
+                <div class="card producto">
+                    <img src="imagenes/objetos/pistolaplasma.png" alt="Pistola de plasma">
+                    <h3>Pistola de plasma</h3>
+                    <p>Bonus: +5 Ataque</p>
+                    <p>Precio: 50</p>
+                    <button class="boton">Añadir</button>
+                </div>
+
+                <div class="card producto">
+                    <img src="imagenes/objetos/armaduraacero.png" alt="Armadura">
+                    <h3>Armadura acero</h3>
+                    <p>Bonus: +5 Defensa</p>
+                    <p>Precio: 35</p>
+                    <button class="boton">Añadir</button>
+                </div>
+
+                <div class="card producto">
+                    <img src="imagenes/objetos/mejoravida.png" alt="Mejora de vida">
+                    <h3>Mejora de vida</h3>
+                    <p>Bonus: +10 Vida</p>
+                    <p>Precio: 40</p>
+                    <button class="boton">Añadir</button>
+                </div>
+            </div>
+
+            <h2>Carrito de Compras</h2>
+            <div class="grid carrito"></div>
+            
+            <button class="boton-escena">Continuar</button>
+        </section>
+
+        <section id="escena-3" class="escena">
+            <h1>Estado antes del combate</h1>
+
+            <div class="tarjeta jugador">
+                <img src="imagenes/personajes/mia.png" alt="Jugador">
+                <div class="info-jugador">
+                    <h2>Mia Equipada</h2>
+                    <p>Vida: 100</p>
+                    <p>Ataque: 10</p>
+                    <p>Defensa: 0</p>
+                </div>
+            </div>
+
+            <h3>Inventario Actual</h3>
+            <div class="tarjeta inventario">
+                <div class="tarjeta espacio"></div>
+                <div class="tarjeta espacio"></div>
+                <div class="tarjeta espacio"></div>
+                <div class="tarjeta espacio"></div>
+                <div class="tarjeta espacio"></div>
+                <div class="tarjeta espacio"></div>
+            </div>
+            
+            <button class="boton-escena">Ver Enemigos</button>
+        </section>
+
+        <section id="escena-4" class="escena">
+            <h1>¡Prepárate para la Batalla!</h1>
+
+            <div class="grid enemigos">
+                <div class="card enemigo">
+                    <img src="imagenes/personajes/enemigo1.png" alt="Enemigo 1">
+                    <h3>Enemigo</h3>
+                    <p>Vida: 90</p>
+                    <p>Ataque: 12</p>
+                </div>
+
+                <div class="card enemigo">
+                    <img src="imagenes/personajes/enemigo2.png" alt="Jefe Final">
+                    <h3>Jefe Final</h3>
+                    <p>Vida: 120</p>
+                    <p>Ataque: 15</p>
+                    <p style="color: #ff6b6b;">¡JEFE!</p>
+                </div>
+            </div>
+
+            <button class="boton-escena">Comenzar Batalla</button>
+        </section>
+
+        <section id="escena-5" class="escena">
+            <h1>¡En Combate!</h1>
+
+            <div class="batalla"></div>
+
+            <p>Ganador: ...</p>
+
+            <button class="boton-escena">Siguiente</button>
+        </section>
+
+        <section id="escena-6" class="escena">
+            <h1>Resultado Final</h1>
+            <h2>Rango: ...</h2>
+            
+            <p style="text-align: center; font-size: 1.2em; margin-top: 20px;">
+                ¡Gracias por jugar!
+            </p>
+
+            <button class="boton-escena">Volver a Empezar</button>
+        </section>
+
+    </main>
+    
+    <script type="module" src="modulos/main.js"></script>
+</body>
+</html>

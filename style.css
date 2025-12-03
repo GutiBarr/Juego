@@ -1,0 +1,564 @@
+/* importamos la fuente orbitron desde google fonts */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+/* variables css para reutilizar colores y estilos en todo el documento */
+:root {
+    --color-primario: #0a0f24; /* color de fondo oscuro */
+    --color-secundario: #2c2943; /* color de fondo de las tarjetas*/
+    --color-terciario: #00d9ff; /* color principal */
+    --text-color: #e8f4ff; /* color del texto */
+    --color-border: #00ffff33; /* color de los bordes */
+    --shadow: 0 0 12px rgba(0, 255, 255, 0.3); /* sombra con efecto glow */
+}
+
+/* hace que todos los elementos incluyan padding y border en su tamaño total */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* estilos del body principal */
+body {
+    margin: 0; /* quitamos margenes */
+    padding: 0; /* quitamos padding */
+    background: linear-gradient(to bottom, var(--color-primario), #000); /* degradado de oscuro a negro */
+    color: var(--text-color); /* color del texto */
+    font-family: "Orbitron",Arial, sans-serif; /* fuente principal */
+    height: 100vh; /* altura completa de la ventana */
+    overflow: hidden; /* evitamos scroll en el body */
+}
+
+/* contenedor principal */
+main {
+    padding: 15px;
+    height: 100vh; /* altura completa */
+    display: flex; /* usamos flexbox */
+    align-items: center; /* centramos verticalmente */
+    justify-content: center; /* centramos horizontalmente */
+    overflow: hidden; /* sin scroll */
+}
+
+/* estilos de los titulos */
+h1, h2, h3 {
+    text-align: center; /* texto centrado */
+    margin: 10px 0;
+    text-shadow: var(--shadow); /* sombra con efecto glow */
+}
+
+h1 {
+    font-size: 2.8em;
+    margin-bottom: 20px;
+}
+
+h2 {
+    font-size: 1.8em;
+    margin: 20px 0 15px 0;
+}
+
+h3 {
+    font-size: 1.4em;
+    margin: 15px 0;
+}
+
+/* contenedor del buscador */
+.buscador {
+    display: flex; /* usamos flexbox */
+    gap: 10px; /* espacio entre elementos */
+    justify-content: center; /* centrado horizontal */
+    align-items: center; /* centrado vertical */
+    flex-wrap: wrap; /* permite que los elementos bajen de linea en pantallas pequeñas */
+    margin: 15px auto;
+    padding: 20px;
+    background: var(--color-secundario); /* fondo semitransparente */
+    border-radius: 10px; /* esquinas redondeadas */
+    border: 1px solid var(--color-border); /* borde */
+    max-width: 900px;
+}
+
+/* inputs y selects del buscador */
+.buscador input,
+.buscador select {
+    padding: 10px 15px;
+    border: 2px solid var(--color-border);
+    border-radius: 5px; /* esquinas redondeadas */
+    background: rgba(0, 0, 0, 0.3); /* fondo oscuro transparente */
+    color: var(--text-color);
+    font-family: "Orbitron", Arial, sans-serif;
+    font-size: 1em;
+    min-width: 200px;
+    transition: all 0.3s ease; /* animacion suave */
+}
+
+/* cuando haces focus en input o select */
+.buscador input:focus,
+.buscador select:focus {
+    outline: none; /* quitamos el borde por defecto */
+    border-color: var(--color-terciario); /* cambiamos color del borde */
+    box-shadow: var(--shadow); /* añadimos glow */
+}
+
+/* placeholder del input */
+.buscador input::placeholder {
+    color: rgba(232, 244, 255, 0.5); /* color transparente */
+}
+
+/* opciones del select */
+.buscador select option {
+    background: var(--color-primario);
+    color: var(--text-color);
+}
+
+/* botones del buscador */
+.buscador .boton-buscar {
+    padding: 10px 25px;
+    margin: 0;
+    font-size: 1em;
+}
+
+/* productos ocultos por los filtros */
+.producto.oculto {
+    display: none;
+}
+
+/* estilos especificos de la escena 2 (mercado) */
+#escena-2 .card {
+    padding: 20px;
+}
+
+#escena-2 .card img {
+    width: 100px;
+}
+
+#escena-2 .card p {
+    margin: 4px 0;
+    font-size: 0.85em;
+}
+
+#escena-2 .boton {
+    padding: 8px 25px;
+    font-size: 0.95em;
+    margin: 6px auto;
+}
+
+#escena-2 .boton-escena {
+    padding: 15px 35px;
+    font-size: 1.2em;
+    margin: 8px auto;
+}
+
+#escena-2 .grid {
+    gap: 12px;
+}
+
+/* contenedor de cada escena */
+.escena {
+    display: flex;
+    flex-direction: column; /* elementos en columna */
+    gap: 25px; /* espacio entre elementos */
+    max-width: 1100px;
+    width: 100%;
+    height: 100%;
+    padding: 10px;
+    overflow: hidden; /* sin scroll */
+    justify-content: center; /* centramos verticalmente */
+}
+
+/* tarjetas y cards generales */
+.tarjeta, .card {
+    background: var(--color-secundario); /* fondo semitransparente */
+    padding: 25px;
+    border-radius: 15px; /* esquinas redondeadas */
+    border: 1px solid var(--color-border);
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease; /* animaciones suaves */
+}
+
+/* efecto hover en cards */
+.card:hover {
+    transform: translateY(-5px); /* se eleva un poco */
+    box-shadow: var(--shadow); /* añadimos glow */
+}
+
+/* imagenes dentro de tarjetas y cards */
+.tarjeta img, .card img {
+    width: 180px;
+    height: auto; /* mantiene proporcion */
+    max-width: 100%;
+    transition: transform 0.3s ease; /* animacion suave */
+}
+
+/* contenedor del inventario */
+.tarjeta.inventario {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap; /* permite que los elementos bajen de linea */
+    justify-content: center;
+    padding: 25px;
+    width: 770px;
+    justify-self: center;
+}
+
+/* espacios individuales del inventario */
+.tarjeta.espacio {
+    width: 100px;
+    height: 100px;
+    background-color: rgba(255, 255, 255, 0.05); /* fondo muy transparente */
+    border: 1px solid var(--color-border);
+    flex-shrink: 0; /* no se encoge */
+    transition: transform 0.3s ease;
+    padding: 8px;
+}
+
+/* efecto hover en espacios del inventario */
+.tarjeta.espacio:hover {
+    transform: scale(1.15); /* se agranda un poco */
+}
+
+/* imagenes dentro de los espacios */
+.tarjeta.espacio img {
+    transition: transform 0.3s ease;
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* mantiene proporcion sin deformar */
+}
+
+/* efecto hover en imagenes de espacios */
+.tarjeta.espacio:hover img {
+    transform: scale(1.1); /* se agranda un poco */
+}
+
+/* botones generales */
+.boton, .boton-escena {
+    background: transparent; /* fondo transparente */
+    color: var(--color-terciario);
+    padding: 15px 50px;
+    border: 2px solid var(--color-terciario);
+    border-radius: 5px;
+    cursor: pointer; /* cursor de manita */
+    font-size: 1.2rem;
+    margin: 15px auto;
+    display: block;
+    transition: all 0.3s ease; /* animacion suave */
+    box-shadow: var(--shadow);
+    font-family: "Orbitron";
+}
+
+/* efecto hover en botones */
+.boton:hover, .boton-escena:hover {
+    background: var(--color-terciario); /* fondo cyan */
+    color: #000; /* texto negro */
+    transform: scale(1.05); /* se agranda un poco */
+    box-shadow: 0 0 20px rgba(0, 217, 255, 0.5); /* glow mas fuerte */
+}
+
+/* grids generales */
+.grid {
+    display: grid; /* usamos css grid */
+    gap: 20px; /* espacio entre elementos */
+}
+
+/* grids de productos, enemigos y carrito */
+.productos, .enemigos, .carrito {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* columnas automaticas responsivas */
+}
+
+/* productos en general */
+.producto {
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+/* productos agregados al carrito */
+.producto.agregado {
+    background-color: rgba(24, 83, 128, 1); /* fondo azul */
+}
+
+/* contenedor de la batalla */
+.batalla {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+    padding: 20px;
+    position: relative;
+    gap: 100px; /* espacio entre personajes */
+    overflow: hidden;
+}
+
+/* imagen del jugador en batalla */
+.img-jugador-batalla {
+    width: 140px;
+    height: auto;
+    animation: entrarJugador 2s ease-out forwards; /* animacion de entrada */
+    position: relative;
+}
+
+/* imagen del enemigo en batalla */
+.img-enemigo-batalla {
+    width: 140px;
+    height: auto;
+    animation: entrarEnemigo 2s ease-out forwards; /* animacion de entrada */
+    position: relative;
+}
+
+/* animacion de entrada del jugador desde la derecha */
+@keyframes entrarJugador {
+    0% { 
+        transform: translateX(600px); /* empieza fuera de pantalla */
+        opacity: 0; /* invisible */
+    }
+    100% { 
+        transform: translateX(-300px); /* termina en posicion */
+        opacity: 1; /* visible */
+    }
+}
+
+/* animacion de entrada del enemigo desde la izquierda */
+@keyframes entrarEnemigo {
+    0% { 
+        transform: translateX(-600px); /* empieza fuera de pantalla */
+        opacity: 0; /* invisible */
+    }
+    100% { 
+        transform: translateX(300px); /* termina en posicion */
+        opacity: 1; /* visible */
+    }
+}
+
+/* icono de checkmark cuando añades al carrito */
+.icono-agregado {
+    position: fixed; /* posicion fija en pantalla */
+    top: 10%;
+    right: 10%;
+    transform: translate(-50%, -50%) scale(0); /* empieza invisible y pequeño */
+    font-size: 3rem;
+    color: var(--color-terciario);
+    z-index: 1000; /* por encima de todo */
+    pointer-events: none; /* no interfiere con clicks */
+    animation: mostrarIcono 1.5s ease-out; /* animacion */
+}
+
+/* animacion del icono de agregado */
+@keyframes mostrarIcono {
+    0% {
+        transform: translate(-50%, -50%) scale(0); /* empieza pequeño */
+        opacity: 0;
+    }
+    50% {
+        transform: translate(-50%, -50%) scale(1.2); /* se agranda */
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(0); /* vuelve a pequeño */
+        opacity: 0;
+    }
+}
+
+/* tarjeta del jugador */
+.tarjeta.jugador {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: left;
+    gap: 30px;
+    padding: 35px;
+    max-width: 750px;
+    margin: 0 auto;
+    flex-wrap: wrap; /* permite que baje de linea en movil */
+}
+
+.tarjeta.jugador img {
+    width: 200px;
+    height: auto;
+    max-width: 100%;
+}
+
+.tarjeta.jugador .info-jugador {
+    flex: 1; /* ocupa el espacio disponible */
+    min-width: 250px;
+}
+
+.tarjeta.jugador h2 {
+    margin: 0 0 15px 0;
+    text-align: left;
+    font-size: 1.8em;
+}
+
+.tarjeta.jugador p {
+    margin: 10px 0;
+    font-size: 1.2em;
+    padding: 10px 15px;
+    background: rgba(0, 255, 255, 0.05); /* fondo muy transparente */
+    border-radius: 5px;
+    border-left: 3px solid var(--color-terciario); /* borde izquierdo cyan */
+}
+
+/* contenedor de los turnos de batalla */
+.turnos {
+    max-height: 180px;
+    overflow-y: auto; /* scroll vertical si es necesario */
+    font-size: 0.85em;
+    max-width: 700px;
+    margin: 10px auto;
+    background: rgba(0, 0, 0, 0.3); /* fondo oscuro */
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--color-border);
+}
+
+.turnos h3 {
+    margin: 0 0 8px 0;
+    font-size: 1em;
+    color: var(--color-terciario);
+}
+
+.turnos p {
+    margin-bottom: 6px;
+    font-size: 0.85em;
+    padding-left: 10px;
+    border-left: 2px solid var(--color-terciario); /* linea izquierda */
+}
+
+@media (max-width: 1024px) {
+    main {
+        padding: 12px;
+    }
+    
+    .escena {
+        gap: 12px;
+    }
+    
+    h1 {
+        font-size: 1.8em;
+    }
+    
+    .buscador {
+        padding: 15px;
+    }
+    
+    .buscador input,
+    .buscador select {
+        min-width: 150px;
+    }
+}
+
+@media (max-width: 720px) {
+    main {
+        padding: 10px;
+    }
+    
+    .escena {
+        gap: 10px;
+        padding: 8px;
+    }
+    
+    h1 {
+        font-size: 1.6em;
+        margin-bottom: 10px;
+    }
+    
+    h2 {
+        font-size: 1.2em;
+    }
+    
+    h3 {
+        font-size: 1em;
+    }
+    
+    .buscador {
+        padding: 10px;
+        gap: 8px;
+    }
+    
+    .buscador input,
+    .buscador select {
+        min-width: 120px;
+        font-size: 0.9em;
+        padding: 8px 12px;
+    }
+    
+    .buscador .boton-buscar {
+        padding: 8px 20px;
+        font-size: 0.9em;
+    }
+    
+    .tarjeta.jugador {
+        flex-direction: column; /* cambia a columna */
+        text-align: center;
+        padding: 15px;
+    }
+    
+    .tarjeta.jugador h2 {
+        text-align: center;
+    }
+    
+    .tarjeta.jugador img {
+        width: 110px;
+    }
+    
+    .img-jugador-batalla,
+    .img-enemigo-batalla {
+        width: 100px;
+    }
+    
+    .batalla {
+        min-height: 150px;
+        padding: 10px;
+        gap: 50px;
+    }
+    
+    .productos, .enemigos, .carrito {
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 12px;
+    }
+    
+    .tarjeta.espacio {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .tarjeta, .card {
+        padding: 12px;
+    }
+    
+    .card img {
+        width: 90px;
+    }
+}
+
+@media (max-width: 360px) {
+    main {
+        padding: 8px;
+    }
+    
+    .escena {
+        gap: 8px;
+    }
+    
+    h1 {
+        font-size: 1.3em;
+    }
+    
+    .tarjeta, .card {
+        padding: 8px;
+    }
+    
+    .productos, .enemigos, .carrito {
+        grid-template-columns: 1fr; /* una sola columna */
+        gap: 10px;
+    }
+    
+    .batalla {
+        gap: 30px;
+        min-height: 120px;
+    }
+    
+    .img-jugador-batalla,
+    .img-enemigo-batalla {
+        width: 70px;
+    }
+    
+    .card img {
+        width: 65px;
+    }
+}
