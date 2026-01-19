@@ -11,7 +11,6 @@ import { RAREZAS } from './constants.js';
 
 // obtenemos todas las escenas del html
 const escenas = document.querySelectorAll('.escena');
-let escenaActual = 0; // variable para saber en que escena estamos
 
 // creamos el jugador principal
 const miJugador = new jugador("Mia", "imagenes/personajes/mia.png");
@@ -27,15 +26,17 @@ let enemigoActual = 0; // indice del enemigo actual
 const carrito = [];
 let productosConDescuento = [];
 
-// funcion para mostrar solo una escena y ocultar las demas
-function mostrarEscena(numero) {
+// funcion para mostrar una escena especifica y ocultar las demas
+function mostrarEscena(idEscena) {
     for (let i = 0; i < escenas.length; i++) {
-        // mostramos solo la escena indicada
-        if (i === numero) {
-            escenas[i].style.display = "block";
-        } else {
-            escenas[i].style.display = "none";
-        }
+        // ocultamos todas las escenas
+        escenas[i].style.display = "none";
+    }
+    
+    // mostramos la escena solicitada
+    const escenaAMostrar = document.getElementById(idEscena);
+    if (escenaAMostrar) {
+        escenaAMostrar.style.display = "block";
     }
 }
 
@@ -358,7 +359,7 @@ function ejecutarBatalla() {
     const escena5 = document.querySelector('#escena-5');
     const batallaDiv = escena5.querySelector('.batalla');
     const pGanador = escena5.querySelector('p');
-    const botonBatalla = escena5.querySelector('.boton-escena');
+    const botonBatalla = document.getElementById('btn-siguiente-batalla');
     
     // ocultamos el ganador y el boton mientras se ejecuta la batalla
     pGanador.style.display = "none";
@@ -484,66 +485,74 @@ function reiniciarJuego() {
     location.reload();
 }
 
-// obtenemos todos los botones de las escenas
-const botones = document.querySelectorAll('.boton-escena');
+// ====== CONFIGURACION DE NAVEGACION ENTRE ESCENAS ======
 
-// configuramos el evento click de cada boton
-for (let i = 0; i < botones.length; i++) {
-    botones[i].addEventListener('click', function() {
-        // escena 0: ir al mercado
-        if (escenaActual === 0) {
-            escenaActual = 1;
-            mostrarEscena(escenaActual);
-            inicializarMercado();
+// Boton: Escena 1 -> Escena 2 (Ir al Mercado)
+const btnToEscena2 = document.getElementById('btn-to-escena-2');
+if (btnToEscena2) {
+    btnToEscena2.addEventListener('click', function() {
+        mostrarEscena('escena-2');
+        inicializarMercado();
+    });
+}
+
+// Boton: Escena 2 -> Escena 3 (Continuar con validacion)
+const btnToEscena3 = document.getElementById('btn-to-escena-3');
+if (btnToEscena3) {
+    btnToEscena3.addEventListener('click', function() {
+        // validacion: el jugador debe tener al menos un objeto
+        if (miJugador.inventario.length === 0) {
+            alert('¡Debes comprar al menos un objeto antes de continuar!');
             return;
         }
+        
+        actualizarEstadisticasJugador();
+        mostrarEscena('escena-3');
+    });
+}
 
-        // escena 1: continuar al estado del jugador
-        if (escenaActual === 1) {
-            escenaActual = 2;
-            actualizarEstadisticasJugador();
-            mostrarEscena(escenaActual);
-            return;
-        }
+// Boton: Escena 3 -> Escena 4 (Ver Enemigos)
+const btnToEscena4 = document.getElementById('btn-to-escena-4');
+if (btnToEscena4) {
+    btnToEscena4.addEventListener('click', function() {
+        mostrarEscena('escena-4');
+    });
+}
 
-        // escena 2: ver enemigos
-        if (escenaActual === 2) {
-            escenaActual = 3;
-            mostrarEscena(escenaActual);
-            return;
-        }
+// Boton: Escena 4 -> Escena 5 (Comenzar Batalla)
+const btnToEscena5 = document.getElementById('btn-to-escena-5');
+if (btnToEscena5) {
+    btnToEscena5.addEventListener('click', function() {
+        mostrarEscena('escena-5');
+        ejecutarBatalla();
+    });
+}
 
-        // escena 3: comenzar batalla
-        if (escenaActual === 3) {
-            escenaActual = 4;
-            mostrarEscena(escenaActual);
+// Boton: Escena 5 -> Siguiente batalla o Resultado Final
+const btnSiguienteBatalla = document.getElementById('btn-siguiente-batalla');
+if (btnSiguienteBatalla) {
+    btnSiguienteBatalla.addEventListener('click', function() {
+        if (enemigoActual < enemigos.length) {
+            // hay mas enemigos, ejecutamos otra batalla
             ejecutarBatalla();
-            return;
-        }
-
-        // escena 4: siguiente batalla o resultado final
-        if (escenaActual === 4) {
-            if (enemigoActual < enemigos.length) {
-                ejecutarBatalla(); // siguiente batalla
-                return;
-            } else {
-                escenaActual = 5;
-                mostrarResultadoFinal();
-                mostrarEscena(escenaActual);
-                return;
-            }
-        }
-
-        // escena 5: volver a empezar
-        if (escenaActual === 5) {
-            reiniciarJuego();
-            return;
+        } else {
+            // no hay mas enemigos, mostramos resultado final
+            mostrarResultadoFinal();
+            mostrarEscena('escena-6');
         }
     });
 }
 
-// inicializacion: mostramos la primera escena y configuramos el mercado
-mostrarEscena(escenaActual);
+// Boton: Escena 6 -> Reiniciar juego
+const btnReiniciar = document.getElementById('btn-reiniciar');
+if (btnReiniciar) {
+    btnReiniciar.addEventListener('click', function() {
+        reiniciarJuego();
+    });
+}
+
+// ====== INICIALIZACION DEL JUEGO ======
+mostrarEscena('escena-1');
 actualizarInventarioVisual('#escena-1');
 configurarMercado();
 configurarBuscador();
