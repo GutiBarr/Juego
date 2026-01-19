@@ -419,6 +419,126 @@ h3 {
     border-left: 2px solid var(--color-terciario); /* linea izquierda */
 }
 
+/* estilos para el formulario de creacion de personaje */
+.formulario-personaje {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 30px;
+    background: var(--color-secundario);
+    border-radius: 15px;
+    border: 1px solid var(--color-border);
+}
+
+.campo-formulario {
+    margin-bottom: 20px;
+}
+
+.campo-formulario label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1.1em;
+    color: var(--color-terciario);
+}
+
+.campo-formulario input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--color-border);
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--text-color);
+    font-family: "Orbitron", Arial, sans-serif;
+    font-size: 1em;
+}
+
+.campo-formulario input[type="text"]:focus {
+    outline: none;
+    border-color: var(--color-terciario);
+    box-shadow: var(--shadow);
+}
+
+.error-mensaje {
+    display: block;
+    margin-top: 5px;
+    font-size: 0.9em;
+    min-height: 20px;
+}
+
+.estadisticas-personaje {
+    margin-top: 25px;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    border: 1px solid var(--color-border);
+}
+
+.puntos-disponibles {
+    text-align: center;
+    font-size: 1.3em;
+    margin-bottom: 20px;
+    color: var(--color-terciario);
+}
+
+.puntos-disponibles span {
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+.control-numero {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+}
+
+.control-numero input[type="number"] {
+    width: 80px;
+    padding: 10px;
+    text-align: center;
+    border: 2px solid var(--color-border);
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--text-color);
+    font-family: "Orbitron", Arial, sans-serif;
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+.btn-incrementar,
+.btn-decrementar {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--color-terciario);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--color-terciario);
+    font-size: 1.5em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-incrementar:hover,
+.btn-decrementar:hover {
+    background: var(--color-terciario);
+    color: #000;
+    transform: scale(1.1);
+}
+
+.dinero-jugador {
+    background: rgba(0, 217, 255, 0.1);
+    padding: 15px;
+    border-radius: 10px;
+    border: 2px solid var(--color-terciario);
+    margin: 20px auto;
+    max-width: 500px;
+}
+
+.dinero-jugador p {
+    margin: 0;
+    color: var(--color-terciario);
+    text-shadow: var(--shadow);
+}
+
 @media (max-width: 1024px) {
     main {
         padding: 12px;

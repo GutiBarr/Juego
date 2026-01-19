@@ -4,7 +4,7 @@ import enemigo from '../scripts/enemigo.js';
 import jefe from '../scripts/jefe.js';
 import producto from '../scripts/producto.js';
 import { combate } from './batalla.js';
-import { distinguirJugador } from './ranking.js';
+import { distinguirJugador, guardarEnRanking, mostrarRankingConsola } from './ranking.js';
 import { mercadoProductos, aplicarDescuento, filtrarProductos, buscarProducto } from './mercado.js';
 import { elementoAleatorio } from './utils.js';
 import { RAREZAS } from './constants.js';
@@ -12,8 +12,8 @@ import { RAREZAS } from './constants.js';
 // obtenemos todas las escenas del html
 const escenas = document.querySelectorAll('.escena');
 
-// creamos el jugador principal
-const miJugador = new jugador("Mia", "imagenes/personajes/mia.png");
+// creamos el jugador principal - ahora se crea desde el formulario
+let miJugador = null;
 
 // creamos los enemigos del juego
 const enemigos = [
@@ -273,6 +273,12 @@ function configurarMercado() {
 
             // si no existe, lo añadimos
             if (existe === null) {
+                // verificamos si tiene suficiente dinero
+                if (!miJugador.restarDinero(precio)) {
+                    alert('¡No tienes suficiente dinero para comprar este producto!');
+                    return;
+                }
+                
                 carrito.push(productoNuevo);
                 miJugador.aniadirProducto(productoNuevo);
                 productoDiv.style.backgroundColor = "rgba(24, 83, 128, 1)";
@@ -295,6 +301,10 @@ function configurarMercado() {
                         break;
                     }
                 }
+                
+                // devolvemos el dinero
+                miJugador.sumarDinero(precio);
+                
                 // restauramos el estilo del producto
                 productoDiv.style.backgroundColor = "";
                 productoDiv.classList.remove('agregado');
@@ -304,6 +314,7 @@ function configurarMercado() {
             // actualizamos la vista del inventario y carrito
             actualizarInventarioVisual('#escena-2');
             actualizarCarrito();
+            actualizarDineroEnMercado();
         });
     }
 }
@@ -397,9 +408,10 @@ function ejecutarBatalla() {
         // ejecutamos el combate
         const resultado = combate(miJugador, enemigos[enemigoActual]);
         
-        // si el jugador gano, sumamos los puntos
+        // si el jugador gano, sumamos los puntos y el dinero
         if (resultado.ganador === miJugador.nombre) {
             miJugador.sumarPuntos(resultado.puntos);
+            miJugador.sumarDinero(resultado.dinero);
         }
         
         // creamos un div para mostrar los turnos
@@ -411,7 +423,7 @@ function ejecutarBatalla() {
         // mostramos los turnos uno por uno con delay
         mostrarTurnosConDelay(resultado.turnos, divTurnos, function() {
             // cuando terminan los turnos, mostramos el resultado
-            pGanador.textContent = "Ganador: " + resultado.ganador + " | Puntos: " + resultado.puntos;
+            pGanador.textContent = "Ganador: " + resultado.ganador + " | Puntos: " + resultado.puntos + " | Dinero ganado: " + resultado.dinero;
             pGanador.style.display = "block";
             botonBatalla.style.display = "block";
             
@@ -431,8 +443,12 @@ function ejecutarBatalla() {
 // funcion que muestra el resultado final del juego
 function mostrarResultadoFinal() {
     const esc6 = document.querySelector('#escena-6');
+    
+    // sumamos los puntos de batalla mas el dinero restante
+    const puntuacionFinal = miJugador.puntos + miJugador.dinero;
+    
     // calculamos el rango del jugador segun sus puntos
-    const rango = distinguirJugador(miJugador.puntos);
+    const rango = distinguirJugador(puntuacionFinal);
     
     // mostramos el rango
     const h2 = esc6.querySelector('h2');
@@ -440,7 +456,10 @@ function mostrarResultadoFinal() {
     
     // mostramos los puntos totales
     const h1 = esc6.querySelector('h1');
-    h1.textContent = "Resultado Final - Puntos: " + miJugador.puntos;
+    h1.textContent = "Resultado Final - Puntos: " + puntuacionFinal + " (Puntos: " + miJugador.puntos + " + Monedas: " + miJugador.dinero + ")";
+    
+    // guardamos en el ranking
+    guardarEnRanking(miJugador.nombre, puntuacionFinal, miJugador.dinero);
     
     // lanzamos confetti despues de 300ms
     setTimeout(function() {
@@ -485,7 +504,225 @@ function reiniciarJuego() {
     location.reload();
 }
 
+// ====== FUNCIONES PARA EL FORMULARIO ======
+
+// funcion para validar el nombre con expresion regular
+function validarNombre(nombre) {
+    // primera letra mayuscula, solo letras y espacios, maximo 20 caracteres
+    const regex = /^[A-ZÁÉÍÓÚÑ][a-záéíóúñA-ZÁÉÍÓÚÑ ]{0,19}$/;
+    
+    // no permitimos solo espacios en blanco
+    if (nombre.trim() === "") {
+        return false;
+    }
+    
+    // no permitimos espacios al inicio o final
+    if (nombre.trim().length !== nombre.length) {
+        return false;
+    }
+    
+    return regex.test(nombre);
+}
+
+// funcion para configurar el formulario de creacion de personaje
+function configurarFormulario() {
+    const inputNombre = document.getElementById('nombre-jugador');
+    const inputAtaque = document.getElementById('ataque-jugador');
+    const inputDefensa = document.getElementById('defensa-jugador');
+    const inputVida = document.getElementById('vida-jugador');
+    const spanPuntosRestantes = document.getElementById('puntos-restantes');
+    const errorNombre = document.getElementById('error-nombre');
+    
+    const botonesIncrementar = document.querySelectorAll('.btn-incrementar');
+    const botonesDecrementar = document.querySelectorAll('.btn-decrementar');
+    
+    // funcion para calcular cuantos puntos quedan disponibles
+    function calcularPuntosRestantes() {
+        const ataque = parseInt(inputAtaque.value);
+        const defensa = parseInt(inputDefensa.value);
+        const vida = parseInt(inputVida.value);
+        
+        const puntosUsados = ataque + defensa + (vida - 100);
+        return 10 - puntosUsados;
+    }
+    
+    // funcion para actualizar visualmente los puntos restantes
+    function actualizarPuntosRestantes() {
+        const puntosRestantes = calcularPuntosRestantes();
+        spanPuntosRestantes.textContent = puntosRestantes;
+        
+        if (puntosRestantes < 0) {
+            spanPuntosRestantes.style.color = "#ff6b6b";
+        } else {
+            spanPuntosRestantes.style.color = "#00ff00";
+        }
+    }
+    
+    // configuramos los botones de incrementar
+    for (let i = 0; i < botonesIncrementar.length; i++) {
+        botonesIncrementar[i].addEventListener('click', function(event) {
+            const campo = event.target.getAttribute('data-campo');
+            const puntosRestantes = calcularPuntosRestantes();
+            
+            // solo permitimos incrementar si quedan puntos
+            if (puntosRestantes <= 0) {
+                return;
+            }
+            
+            if (campo === "ataque") {
+                const valorActual = parseInt(inputAtaque.value);
+                inputAtaque.value = valorActual + 1;
+            } else if (campo === "defensa") {
+                const valorActual = parseInt(inputDefensa.value);
+                inputDefensa.value = valorActual + 1;
+            } else if (campo === "vida") {
+                const valorActual = parseInt(inputVida.value);
+                inputVida.value = valorActual + 1;
+            }
+            
+            actualizarPuntosRestantes();
+        });
+    }
+    
+    // configuramos los botones de decrementar
+    for (let i = 0; i < botonesDecrementar.length; i++) {
+        botonesDecrementar[i].addEventListener('click', function(event) {
+            const campo = event.target.getAttribute('data-campo');
+            
+            if (campo === "ataque") {
+                const valorActual = parseInt(inputAtaque.value);
+                if (valorActual > 0) {
+                    inputAtaque.value = valorActual - 1;
+                }
+            } else if (campo === "defensa") {
+                const valorActual = parseInt(inputDefensa.value);
+                if (valorActual > 0) {
+                    inputDefensa.value = valorActual - 1;
+                }
+            } else if (campo === "vida") {
+                const valorActual = parseInt(inputVida.value);
+                // la vida no puede bajar de 100
+                if (valorActual > 100) {
+                    inputVida.value = valorActual - 1;
+                }
+            }
+            
+            actualizarPuntosRestantes();
+        });
+    }
+    
+    // validacion en tiempo real del nombre
+    inputNombre.addEventListener('input', function() {
+        const nombre = inputNombre.value;
+        
+        if (nombre === "") {
+            errorNombre.textContent = "";
+            return;
+        }
+        
+        if (!validarNombre(nombre)) {
+            errorNombre.textContent = "Nombre inválido (máx 20 caracteres, primera letra mayúscula)";
+            errorNombre.style.color = "#ff6b6b";
+        } else {
+            errorNombre.textContent = "✓ Nombre válido";
+            errorNombre.style.color = "#00ff00";
+        }
+    });
+}
+
+// funcion para crear el jugador desde los datos del formulario
+function crearJugadorDesdeFormulario() {
+    const inputNombre = document.getElementById('nombre-jugador');
+    const inputAtaque = document.getElementById('ataque-jugador');
+    const inputDefensa = document.getElementById('defensa-jugador');
+    const inputVida = document.getElementById('vida-jugador');
+    
+    const nombre = inputNombre.value;
+    const ataque = parseInt(inputAtaque.value);
+    const defensa = parseInt(inputDefensa.value);
+    const vida = parseInt(inputVida.value);
+    
+    // validamos el nombre
+    if (!validarNombre(nombre)) {
+        alert('El nombre no es válido');
+        return false;
+    }
+    
+    // validamos la vida minima
+    if (vida < 100) {
+        alert('La vida no puede ser inferior a 100');
+        return false;
+    }
+    
+    // validamos que no se hayan usado mas de 10 puntos
+    const puntosUsados = ataque + defensa + (vida - 100);
+    if (puntosUsados > 10) {
+        alert('Has usado más de 10 puntos');
+        return false;
+    }
+    
+    // validamos que no haya valores negativos
+    if (ataque < 0 || defensa < 0) {
+        alert('El ataque y la defensa no pueden ser negativos');
+        return false;
+    }
+    
+    // creamos el jugador
+    miJugador = new jugador(nombre, "imagenes/personajes/mia.png", ataque, defensa, vida);
+    
+    // actualizamos los datos en la escena 1
+    actualizarDatosJugadorEnEscena1();
+    
+    return true;
+}
+
+// funcion para actualizar los datos del jugador en la escena 1
+function actualizarDatosJugadorEnEscena1() {
+    const escena1 = document.querySelector('#escena-1');
+    const infoJugador = escena1.querySelector('.info-jugador');
+    
+    // actualizamos el nombre
+    const h2 = infoJugador.querySelector('h2');
+    h2.textContent = miJugador.nombre;
+    
+    // actualizamos las estadisticas
+    const parrafos = infoJugador.querySelectorAll('p');
+    if (parrafos.length >= 3) {
+        parrafos[0].textContent = "Vida: " + miJugador.vida;
+        parrafos[1].textContent = "Ataque: " + miJugador.ataqueBase;
+        parrafos[2].textContent = "Defensa: " + miJugador.defensaBase;
+    }
+}
+
+// funcion para actualizar el dinero mostrado en el mercado
+function actualizarDineroEnMercado() {
+    let divDinero = document.querySelector('#escena-2 .dinero-jugador');
+    
+    // si no existe el div, lo creamos
+    if (!divDinero) {
+        divDinero = document.createElement('div');
+        divDinero.className = 'dinero-jugador';
+        
+        const titulo = document.querySelector('#escena-2 h1');
+        titulo.insertAdjacentElement('afterend', divDinero);
+    }
+    
+    // actualizamos el dinero
+    divDinero.innerHTML = '<p style="font-size: 1.3em; text-align: center; margin: 15px 0;">💰 Dinero disponible: ' + miJugador.dinero + ' monedas</p>';
+}
+
 // ====== CONFIGURACION DE NAVEGACION ENTRE ESCENAS ======
+
+// Boton: Escena 0 -> Escena 1 (Crear Personaje)
+const btnCrearJugador = document.getElementById('btn-crear-jugador');
+if (btnCrearJugador) {
+    btnCrearJugador.addEventListener('click', function() {
+        if (crearJugadorDesdeFormulario()) {
+            mostrarEscena('escena-1');
+            actualizarInventarioVisual('#escena-1');
+        }
+    });
+}
 
 // Boton: Escena 1 -> Escena 2 (Ir al Mercado)
 const btnToEscena2 = document.getElementById('btn-to-escena-2');
@@ -493,6 +730,7 @@ if (btnToEscena2) {
     btnToEscena2.addEventListener('click', function() {
         mostrarEscena('escena-2');
         inicializarMercado();
+        actualizarDineroEnMercado();
     });
 }
 
@@ -543,6 +781,15 @@ if (btnSiguienteBatalla) {
     });
 }
 
+// Boton: Ver Ranking en consola
+const btnVerRanking = document.getElementById('btn-ver-ranking');
+if (btnVerRanking) {
+    btnVerRanking.addEventListener('click', function() {
+        mostrarRankingConsola();
+        alert('¡Ranking mostrado en la consola! Abre la consola del navegador (F12) para verlo.');
+    });
+}
+
 // Boton: Escena 6 -> Reiniciar juego
 const btnReiniciar = document.getElementById('btn-reiniciar');
 if (btnReiniciar) {
@@ -552,7 +799,7 @@ if (btnReiniciar) {
 }
 
 // ====== INICIALIZACION DEL JUEGO ======
-mostrarEscena('escena-1');
-actualizarInventarioVisual('#escena-1');
+mostrarEscena('escena-0'); // empezamos en el formulario
+configurarFormulario();
 configurarMercado();
 configurarBuscador();

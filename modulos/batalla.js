@@ -26,9 +26,12 @@ export function combate(jugador, enemigo) {
         if (vidaEnemigo <= 0) {
             registroTurnos.push(enemigo.nombre + " ha sido derrotado");
             const puntosGanados = calcularPuntos(enemigo);
+            const dineroGanado = calcularDinero(enemigo);
+            
             return {
                 ganador: jugador.nombre,
                 puntos: puntosGanados,
+                dinero: dineroGanado,
                 turnos: registroTurnos
             };
         }
@@ -58,6 +61,7 @@ export function combate(jugador, enemigo) {
     return {
         ganador: enemigo.nombre,
         puntos: 0,
+        dinero: 0,
         turnos: registroTurnos
     };
 }
@@ -72,4 +76,13 @@ function calcularPuntos(enemigo) {
     }
 
     return puntos;
+}
+
+// funcion para calcular cuanto dinero gana el jugador al derrotar un enemigo
+function calcularDinero(enemigo) {
+    // si es un jefe da 10 monedas, si es enemigo normal da 5
+    if (enemigo.ataqueExtra) {
+        return 10;
+    }
+    return 5;
 }

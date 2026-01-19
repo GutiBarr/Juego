@@ -11,6 +11,51 @@
 
 <body>
     <main>
+        <section id="escena-0" class="escena">
+            <h1>Crear Personaje</h1>
+            
+            <div class="formulario-personaje">
+                <div class="campo-formulario">
+                    <label for="nombre-jugador">Nombre del Personaje:</label>
+                    <input type="text" id="nombre-jugador" placeholder="Ej: Mia">
+                    <span class="error-mensaje" id="error-nombre"></span>
+                </div>
+
+                <div class="estadisticas-personaje">
+                    <p class="puntos-disponibles">Puntos disponibles: <span id="puntos-restantes">10</span></p>
+                    
+                    <div class="campo-formulario">
+                        <label for="ataque-jugador">Ataque:</label>
+                        <div class="control-numero">
+                            <button type="button" class="btn-decrementar" data-campo="ataque">-</button>
+                            <input type="number" id="ataque-jugador" value="0" readonly>
+                            <button type="button" class="btn-incrementar" data-campo="ataque">+</button>
+                        </div>
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="defensa-jugador">Defensa:</label>
+                        <div class="control-numero">
+                            <button type="button" class="btn-decrementar" data-campo="defensa">-</button>
+                            <input type="number" id="defensa-jugador" value="0" readonly>
+                            <button type="button" class="btn-incrementar" data-campo="defensa">+</button>
+                        </div>
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="vida-jugador">Vida:</label>
+                        <div class="control-numero">
+                            <button type="button" class="btn-decrementar" data-campo="vida">-</button>
+                            <input type="number" id="vida-jugador" value="100" readonly>
+                            <button type="button" class="btn-incrementar" data-campo="vida">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="btn-crear-jugador" class="boton-escena">Crear Personaje</button>
+            </div>
+        </section>
+
         <section id="escena-1" class="escena">
             <h1>Aventura en JS</h1>
 
@@ -151,6 +196,7 @@
                 ¡Gracias por jugar!
             </p>
 
+            <button id="btn-ver-ranking" class="boton-escena">Ver Ranking</button>
             <button id="btn-reiniciar" class="boton-escena">Volver a Empezar</button>
         </section>
 
